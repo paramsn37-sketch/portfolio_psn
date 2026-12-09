@@ -12,6 +12,32 @@ Every word and picture on the site comes from two places. You never need to touc
 
 Anything still marked **DEMO** is placeholder copy. Search the project for `DEMO` to find every line left to replace.
 
+## 0. Edit mode (the quick way)
+
+You can change words and pictures right on the page, without opening any file.
+
+1. Open the site with `?edit` on the end of the address, e.g. `http://localhost:4321/portfolio_psn/?edit`.
+   The browser remembers; `?edit=0` or the **Exit** button turns it off. Visitors never see edit mode
+   and never download its code.
+2. **Text:** click any text and retype it. Enter (or clicking away) keeps it, Esc cancels,
+   **↺ original** puts the first wording back. Turn **Text: off** in the bar to use links and buttons normally.
+3. **Pictures:** drop a photo onto any picture or "Replace me" frame, or hover it and press **+ photo**.
+   **✥ frame** lets you drag and zoom the photo inside its frame; **×** removes it.
+4. Changes are kept in this browser until you save them into the project:
+   - running `npm run dev`: press **Save to project**. It writes `public/edits/` (an `edits.json` plus the
+     cropped pictures). Commit that folder.
+   - anywhere else (the preview, the live site): press **Export**. You get a zip with an `edits` folder.
+     Put that folder into `public/` (on GitHub: open `public`, Add file → Upload files, drag the folder in)
+     and commit. Or send the zip to Claude.
+   - **Import** loads an exported zip back into a browser, e.g. to carry on from another computer.
+5. On the next build every saved edit is written into the HTML itself (`integrations/bake-edits.ts`),
+   pictures are cropped exactly as you framed them, and the Ask-the-archive index picks up the new text.
+
+Good to know: an edit is tied to the text it replaced. If that text is later changed in
+`site.ts` or a project file, the edit no longer matches and the build lists it as skipped.
+Text drawn by scripts (the clock, the music ticker, Ask-the-archive answers) can't be edited this way.
+For lasting changes to the content files themselves, the sections below still apply.
+
 ## 1. Text
 
 Open `src/data/site.ts` and edit the values. The file is commented section by section:
