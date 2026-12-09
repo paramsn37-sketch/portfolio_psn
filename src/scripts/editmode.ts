@@ -154,7 +154,13 @@ const b64 = async (b: Blob) => {
   let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
   return btoa(s);
 };
-const download = (blob: Blob, name: string) => {
+/** Save a file: through the claude.ai preview's downloads capability when present, else a plain link. */
+type Saver = { save(r: { filename: string; data: Blob }): Promise<unknown> };
+const host = (window as unknown as { claude?: { use(n: string): Promise<unknown> } }).claude;
+const saver: Promise<Saver | null> = host?.use ? host.use('downloads').then((d) => d as Saver | null, () => null) : Promise.resolve(null);
+const download = async (blob: Blob, name: string) => {
+  const s = await Promise.race([saver, new Promise<null>((r) => setTimeout(() => r(null), 1500))]);
+  if (s) { await s.save({ filename: name, data: blob }); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove();
@@ -546,7 +552,8 @@ export async function start(editing: boolean) {
       { name: 'edits/README.txt', data: enc.encode(README) },
       ...(await Promise.all(images.map(async (i) => ({ name: `edits/${i.name}`, data: new Uint8Array(await i.blob.arrayBuffer()) })))),
     ];
-    download(zip(entries), `portfolio-edits-${new Date().toISOString().slice(0, 10)}.zip`);
+    try { await download(zip(entries), `portfolio-edits-${new Date().toISOString().slice(0, 10)}.zip`); }
+    catch (err) { return toast(`The download didn't go through (${(err as { code?: string }).code ?? 'blocked'}). Your changes are still kept here.`); }
     toast(`Exported ${file.edits.length} edits (${count} new). Put the zip's "edits" folder into the repo's public/ folder, or send the zip to Claude.`);
   });
 
