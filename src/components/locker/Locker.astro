@@ -53,8 +53,8 @@ const rightClip = `polygon(100% 0, ${tearPts.join(', ')}, 100% 100%)`;
         <span class="lkf__door" style={`background-image:url(${front.door})`} aria-hidden="true"></span>
         <span class="lkf__light" aria-hidden="true"><span class="lkf__glow"></span><span class="lkf__dim"></span></span>
         <span class="lkf__lock" data-lk-padlock aria-hidden="true">
-          <img class="lkf__shackle" src={front.shackle} alt="" />
-          <img class="lkf__body" src={front.padlock} alt="" />
+          <img class="lkf__shackle" data-noedit src={front.shackle} alt="" />
+          <img class="lkf__body" data-noedit src={front.padlock} alt="" />
         </span>
       </button>
       <p class="lk__hint" id="lk-hint" data-lk-hint role="status" aria-live="polite"></p>
@@ -79,7 +79,7 @@ const rightClip = `polygon(100% 0, ${tearPts.join(', ')}, 100% 100%)`;
     <!-- the poster: two halves that tear apart -->
     {[leftClip, rightClip].map((clip, i) => (
       <div class:list={['lkp', i ? 'lkp--r' : 'lkp--l']} style={`--clip:${clip}`} aria-hidden={i ? 'true' : undefined}>
-        <img class="lkp__paper" src={posterPaper} alt="" />
+        <img class="lkp__paper" data-noedit src={posterPaper} alt="" />
         <img class="lkp__face" src={portrait.src} alt={i ? '' : portrait.alt} width="46" height="55" />
         <svg class="lkp__ink" viewBox="0 0 433 534" aria-hidden="true"><g transform="scale(1.41)">
           <g fill="none" stroke={gold} stroke-width="2.2" stroke-linecap="round">
@@ -169,7 +169,7 @@ const rightClip = `polygon(100% 0, ${tearPts.join(', ')}, 100% 100%)`;
 
   <div class="void__lightbox" data-void-lightbox hidden>
     <figure class="void__lb-fig">
-      <img data-lb-img alt="" />
+      <img data-lb-img data-noedit alt="" />
       <figcaption data-lb-cap></figcaption>
     </figure>
     <button class="void__lb-close" type="button" data-lb-close>Close photo <span aria-hidden="true">✕</span></button>

@@ -19,6 +19,8 @@ const {
   current,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// which page this is, for edit mode and the edits baked in at build (independent of the base path)
+const pageId = '/' + Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, '').length).replace(/^\/+/, '').replace(/index\.html$/, '');
 ---
 <!doctype html>
 <html lang="en">
@@ -35,6 +37,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
+    <meta name="pa-page" content={pageId} />
+    <meta name="pa-base" content={url('')} />
     <style is:inline>
       @view-transition { navigation: auto; }
       @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
@@ -53,7 +57,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body class={bodyClass} data-current={current}>
     <slot />
-    <!-- preview-only "try photos" mode (off unless ?try); remove this line and the file to drop it -->
-    <script>import '@/scripts/trypics';</script>
+    <!-- owner-only edit mode: off for visitors, loads only with ?edit (see CONTENT.md, "Edit mode") -->
+    <script>
+      const KEY = 'pa:edit';
+      const q = new URLSearchParams(location.search);
+      const flag = q.get('edit') ?? q.get('try');
+      try {
+        if (flag === '0') localStorage.removeItem(KEY);
+        else if (flag !== null) localStorage.setItem(KEY, '1');
+      } catch { /* storage blocked */ }
+      let on = import.meta.env.PUBLIC_EDIT_MODE === '1' || import.meta.env.PUBLIC_TRY_PHOTOS === '1';
+      try { on ||= localStorage.getItem(KEY) === '1'; } catch { /* storage blocked */ }
+      // in `npm run dev` saved edits are shown live; the build bakes them into the HTML instead
+      if (on || import.meta.env.DEV) import('@/scripts/editmode').then((m) => m.start(on));
+    </script>
   </body>
 </html>
